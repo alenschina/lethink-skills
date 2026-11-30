@@ -97,6 +97,21 @@ npx skills@latest add https://gitee.com/le-think/lethink-skills.git --skill crea
 
 ZCode 也可以通过 `$create-lethink-dynamic-component` 指定技能，再填写需求。具体调用方式参见 [ZCode Skill 文档](https://zcode.z.ai/cn/docs/skill)。
 
+### 组件资源快照与恢复（backup-lethink-component-resources）
+
+把只存在数据库里的组件五件套导出成可 diff 的 Git 快照，并按原组件 id 恢复到空库。在能同时读到 `cms_backend/` 和 dump 文件的项目根目录打开：
+
+```text
+请使用 backup-lethink-component-resources 技能，把正泰组件导出成快照并验证恢复。
+
+dump 用 DB/chint-dump-chint_website_cms-202611301348.sql，
+快照目录是 Codebase/chint.website.components.resource，恢复演练用空库。
+```
+
+技能会依次确认命令与表前缀、导入临时库（前缀不一致时用 `RENAME TABLE` 而非改 SQL）、`component:export` 导出、与快照仓比对、建空库 `component:apply --mode=restore` 恢复、最后用 `component:export --check --out=<快照目录>` 反向校验，并给出组件/资源/素材/接口四组数字与结论。
+
+只导出未恢复时，技能会明确标注“尚未验证恢复”，不会写成“已可灾备”。
+
 ### 生成生产基线（cms-prod-baseline）
 
 在**项目根目录**打开（能读到 `db/` 与 `cms_backend/` 的位置），第一句话把范围决策一次说清，技能就会先盘点、只补问缺口，然后按流水线执行：
