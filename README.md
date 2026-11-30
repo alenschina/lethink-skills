@@ -47,17 +47,17 @@ npx skills@latest add git@github.com:alenschina/lethink-skills.git --skill creat
 
 ### 使用其他 Git 源（Gitee 等）
 
-内网或无法访问 GitHub 时，改用完整 Git 地址安装。把 `<org>/<repo>` 换成实际镜像地址：
+内网或无法访问 GitHub 时，改用 Gitee 镜像 `le-think/lethink-skills`，必须写完整 Git 地址：
 
 ```bash
 # SSH（私有仓库推荐，使用本机 SSH key）
-npx skills@latest add git@gitee.com:<org>/<repo>.git --skill create-lethink-dynamic-component --agent zcode --global
+npx skills@latest add git@gitee.com:le-think/lethink-skills.git --skill create-lethink-dynamic-component --agent zcode --global
 
 # HTTPS（需先配置 Git 凭据或 token）
-npx skills@latest add https://gitee.com/<org>/<repo>.git --skill create-lethink-dynamic-component --agent zcode --global
+npx skills@latest add https://gitee.com/le-think/lethink-skills.git --skill create-lethink-dynamic-component --agent zcode --global
 ```
 
-任何 Git 托管都能用这种方式：GitLab、Azure Repos、自建 Git 服务同理，只要地址以 `.git` 结尾或本身就是完整 Git URL。
+任何 Git 托管都能用这种方式：GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 Git URL 即可。
 
 注意三点：
 
