@@ -17,6 +17,21 @@
 
 **不要 dump**：`sys_page_component`、`sys_template_component`、`sys_component_page_binding`——页面内容、页面快照、站点装配，属于内容层。
 
+用户直接给 dump 时，先核对表清单再往下走：
+
+```bash
+grep '^CREATE TABLE' dump.sql | sed 's/CREATE TABLE `\([^`]*\)`.*/\1/'
+```
+
+对照结果决定处理方式：
+
+| 情况 | 处理 |
+| --- | --- |
+| 缺 `sys_component` / `sys_component_resource` / `sys_component_api` | 无法导出，让用户补 dump |
+| 缺 `sys_component_category` | 能导出，但分类归属丢失；建议补 |
+| 缺 `sys_file` / `api` | 可先导出，交付时明确写"素材/接口未导出，恢复不完整" |
+| 混入了页面三表 | 忽略即可，不要导出到快照 |
+
 ## 2. dump 命令
 
 ```bash

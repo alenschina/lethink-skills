@@ -18,6 +18,31 @@ description: 为 Lethink CMS 建立组件资源快照与灾备恢复：从生产
 
 不适用：页面内容、页面快照、站点装配的备份——它们属于内容层，靠数据库备份。
 
+## 输入：用户提供的 dump 要包含哪些表
+
+无论自己执行 `mysqldump`，还是用户直接给一份现成的 SQL，先确认它包含下面 6 张表（表名前缀随环境，`atosa_` 或 `chint_website_cms_`）：
+
+| 表 | 内容 | 缺失后果 |
+| --- | --- | --- |
+| `sys_component` | 组件元信息 | **必需**：缺了导不出组件 |
+| `sys_component_resource` | 五件套正文 | **必需**：缺了没有源码可导出 |
+| `sys_component_api` | 组件 → 接口绑定 | **必需**：缺了动态组件丢失数据源 |
+| `sys_component_category` | 组件分类 | **必需**：缺了分类归属丢失（能导出，但 `categories.json` 为空） |
+| `sys_file` | 被引用素材的元数据 | 缺了 `assets.json` 降级，恢复后素材只剩数字 id |
+| `api`（`<前缀>api`） | 接口定义 | 缺了 `apis.json` 降级，动态组件恢复后 `api_id` 悬空 |
+
+**不要**包含 `sys_page_component`、`sys_template_component`、`sys_component_page_binding`——页面内容、页面快照、站点装配属于内容层，混进来会让快照仓变成半个数据库。
+
+收到 dump 先核对表清单：
+
+```bash
+grep '^CREATE TABLE' dump.sql | sed 's/CREATE TABLE `\([^`]*\)`.*/\1/'
+```
+
+缺表时的处理：前四张任一缺失，直接让用户补 dump；`sys_file` / `api` 缺失可以先导出，但必须在交付里写明"素材/接口未导出，恢复不完整"，不要静默降级。
+
+自己 dump 时用：`--single-transaction --no-tablespaces --skip-triggers --set-gtid-purged=OFF --default-character-set=utf8mb4 --complete-insert`，表名不带前缀。
+
 ## 先确认环境
 
 1. 确认代码库有这两个命令：
