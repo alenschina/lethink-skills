@@ -11,7 +11,7 @@
 
 ## 安装
 
-先安装 Node.js、npm（包含 npx）和 Git，并确保能够访问 [GitHub 仓库](https://github.com/alenschina/lethink-skills)。无需手动克隆仓库。
+先安装 Node.js 22.20+、npm（包含 npx）和 Git，并确保能访问仓库。默认源是 [GitHub](https://github.com/alenschina/lethink-skills)，内网环境可改用其他 Git 源（见下文）。无需手动克隆仓库。
 
 在终端执行以下命令，以安装到 ZCode 为例：
 
@@ -45,7 +45,29 @@ npx skills@latest add alenschina/lethink-skills --skill backup-lethink-component
 npx skills@latest add git@github.com:alenschina/lethink-skills.git --skill create-lethink-dynamic-component --agent zcode --global
 ```
 
-若安装时提示没有仓库访问权限，请先确认 GitHub 账号权限，以及 Git 凭据或 SSH 密钥配置。
+### 使用其他 Git 源（Gitee 等）
+
+内网或无法访问 GitHub 时，改用完整 Git 地址安装。把 `<org>/<repo>` 换成实际镜像地址：
+
+```bash
+# SSH（私有仓库推荐，使用本机 SSH key）
+npx skills@latest add git@gitee.com:<org>/<repo>.git --skill create-lethink-dynamic-component --agent zcode --global
+
+# HTTPS（需先配置 Git 凭据或 token）
+npx skills@latest add https://gitee.com/<org>/<repo>.git --skill create-lethink-dynamic-component --agent zcode --global
+```
+
+任何 Git 托管都能用这种方式：GitLab、Azure Repos、自建 Git 服务同理，只要地址以 `.git` 结尾或本身就是完整 Git URL。
+
+注意三点：
+
+- **不能用 `owner/repo` 简写**。那种写法只识别 GitHub，其他托管平台必须写完整 Git 地址。
+- 换源后要确认 `skills-lock.json` 里记录的是新地址；从 GitHub 装过的需要先 `npx skills remove <skill>` 再按新源重装，否则 `skills update` 仍会回 GitHub。
+- 私有仓库要求本机已配好该平台的凭据：SSH 用对应 key，HTTPS 用 credential helper 或 token，否则 clone 会失败。
+
+非 GitHub 源没有 `skills find` 检索、GitHub tree 直链等 GitHub 专属能力，但 `add` / `update` / `remove` 都正常。
+
+若安装时提示没有仓库访问权限，请先确认对应平台的账号权限，以及 Git 凭据或 SSH 密钥配置。
 
 ## 使用
 
@@ -93,6 +115,8 @@ npx skills@latest update
 ```bash
 npx skills@latest update create-lethink-dynamic-component --global
 ```
+
+从 Gitee 镜像安装的技能同样用 `update` 原地更新，它会按 `skills-lock.json` 记录的源地址拉取。
 
 如果当初安装在项目内，请先进入该项目目录，将 `--global` 改为 `--project` 再执行。
 
