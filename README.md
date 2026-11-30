@@ -83,6 +83,7 @@ GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 
 - **适用**：新组件、设计稿动态化、排查组件的数据绑定 / 请求 / 表单问题。
 - **准备**：原始静态 HTML（可选）、关联 CSS/JS、页面截图；表单另需说明字段、必填规则、验证码要求和提交去向。没有原稿也能做，技能会先问。
 - **产出**：`unit_json`、动态 HTML、后台配置和验证步骤。CSS/JS 原样沿用，需改动时会说明原因和范围；涉及产品编辑 Tab 或复用产品数据时，会一并完成必要的数据接入。
+- **过程**：先读原稿、相邻实现和真实接口，确认字段、维护入口与数据归属再动手；空文件会先确认是否尚未保存。
 - **示例**：
 
   ```text
@@ -103,6 +104,7 @@ GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 
 - **适用**：组件只在数据库、需要版本化 / 灾备 / 巡检。
 - **准备**：能执行 `php think` 的代码库；生产 dump（需含 6 张表：`sys_component`、`sys_component_resource`、`sys_component_api`、`sys_component_category`、`sys_file`、`api`）。
 - **产出**：快照目录（`<id>/{index.html,style.css,script.js,unit.json,deps.json,meta.json}`，根目录另有 `manifest.json`、`categories.json`、`assets.json`、`apis.json`）、恢复演练结果和 `--check` 校验结论。
+- **过程**：核对 dump 表清单与表前缀 → 导入临时库（前缀不一致用 `RENAME TABLE`）→ 导出并与快照仓比对 → 建空库 `component:apply --mode=restore` → `component:export --check --out=<快照目录>` 反向校验。只导出未恢复时会明确标注“尚未验证恢复”。
 - **示例**：
 
   ```text
@@ -112,13 +114,12 @@ GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 
   快照目录是 Codebase/chint.website.components.resource，恢复演练用空库。
   ```
 
-  技能会核对 dump 表清单与表前缀，导入临时库（前缀不一致时用 `RENAME TABLE`），导出后与快照仓比对，再建空库 `component:apply --mode=restore`，最后用 `component:export --check --out=<快照目录>` 反向校验。只导出未恢复时会明确标注“尚未验证恢复”。
-
 ### cms-prod-baseline — 出生产基线
 
 - **适用**：把测试环境数据清洗成可导入生产空库的初始化 SQL；重出一版，或核对清洗规则是否跟得上 dump 结构。
 - **准备**：项目根目录（能读到 `db/` 和 `cms_backend/`）、测试 dump，以及范围决策（表前缀、站点策略、清理边界、临时库）。
 - **产出**：基线 SQL、表数 / 行数、sha256、回放校验结果和验收回执；生产 OSS、管理员账号等信息可以出包后再补。回执模板见 [`references/receipt-template.md`](skills/cms-prod-baseline/references/receipt-template.md)。
+- **过程**：先做输入盘点、探测旧前缀与 `.env`，再确认站点策略和清理边界；每个写库动作都会停下等确认，导出后给出行数与回放校验结果。
 - **示例**：
 
   ```text
@@ -128,8 +129,6 @@ GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 
   先做输入盘点，缺的信息一次问完；每个 --apply 前贴 dry-run 结果给我确认；
   导出后给 sha256 和回放校验结果。
   ```
-
-  技能先做输入盘点、探测旧前缀与 `.env`，再确认站点策略和清理边界；每个写库动作都会停下等确认。
 
 ## 更新与卸载
 
