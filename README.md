@@ -97,6 +97,65 @@ npx skills@latest add https://gitee.com/le-think/lethink-skills.git --skill crea
 
 ZCode 也可以通过 `$create-lethink-dynamic-component` 指定技能，再填写需求。具体调用方式参见 [ZCode Skill 文档](https://zcode.z.ai/cn/docs/skill)。
 
+### 生成生产基线（cms-prod-baseline）
+
+在**项目根目录**打开（能读到 `db/` 与 `cms_backend/` 的位置），第一句话把范围决策一次说清，技能就会先盘点、只补问缺口，然后按流水线执行：
+
+```text
+请使用 cms-prod-baseline 技能：dump 是 db/yindu-dump-cms_group_db-202611301411.sql，
+前缀 atosa_，空站点首发，组件去 C_，清 CB/特赞，模板库清空，临时库用本机容器。
+
+先做输入盘点，缺的信息一次问完；每个 --apply 前贴 dry-run 结果给我确认；
+导出后给 sha256 和回放校验结果。
+```
+
+技能会先探测 dump 的旧前缀、当前代码库与 `.env`，再确认站点策略、清理边界等范围项；
+生产 OSS 的 bucket/域名、管理员账号、生产库与 Redis 属于上线信息，可以等基线出包后再补。
+执行过程中每个写库动作都会停下来等确认，导出后给出表数/行数、sha256 与回放校验结果。
+
+出包后按下面的回执交付，数字按实际填、警告逐条列出：
+
+```markdown
+## 生产基线验收回执
+
+**基线文件**：`db/<前缀>_baseline_empty_site_<YYYYMMDD>.sql`
+**来源 dump**：`<dump 文件名>`（来源库 `<db>`，导出时间 `<YYYY-MM-DD HH:MM>`）
+**表前缀**：`<前缀>`　**文件大小**：`x.x MB`　**sha256**：`<64 位>`
+
+| 项 | 值 |
+| --- | --- |
+| 业务表 | 95 |
+| 数据行 | 7,470 |
+| 站点 / 页面 | 0 / 0 |
+| 标准模型（字段 / 动作） | 9（210 / 49） |
+| 基础接口 | 40 |
+| 菜单（dir / menu / button / api） | 657（16 / 71 / 193 / 375） |
+| 组件（资源 / 接口绑定） | 47（235 / 15） |
+| 组件分类 | 21 |
+| 媒体（`sys_file`） | 128 |
+| 管理员 / 角色 / 模板 | 0 / 0 / 0 |
+
+### 校验结果
+
+- [x] `db:cleanup` 二次复核：0 行 / 0 组件 / 0 张待 DROP
+- [x] `db:baseline-export --verify`：回放 `<N>` 条语句，95 张表行数一致
+- [x] 空库导入 `db:baseline-check --allow-empty`：0 错误 / `<N>` 警告（逐条列出）
+- [x] 引用完整性 9 项全部 OK
+- [x] 建站探针：站点 `id=1`，6 个默认页
+
+### 待办（上线前）
+
+- [ ] `sys_config_storage` 填生产 OSS（AK / SK / bucket / region / domain）
+- [ ] 资源域名迁移：`<行数>` 行 / `<处数>` 处（`db:assets-rehost`）
+- [ ] 媒体对象复制：`static/`、`abc/`、`uploads/` 按前缀复制并保持 key
+- [ ] 管理员 bootstrap（密码现场设置）
+- [ ] 生产 `.env` 其它项（Redis、CORS、`SITE_PUBLISH.*`、`STORAGE.DEFAULT_DOMAIN`、`FILE_ASSET.OSS_DOMAIN`）
+
+**验收结论**：□ 可交付生产　□ 有条件交付　□ 不通过
+```
+
+完整模板（含一句话摘要、填写提示）见 [skills/cms-prod-baseline/references/receipt-template.md](skills/cms-prod-baseline/references/receipt-template.md)。
+
 生成结果后，按步骤在 CMS 中创建组件、挂载到测试页面、录入内容并检查展示效果。使用技能仍需要相应的 CMS 账号和站点操作权限。
 
 如果编程助手未识别技能，先检查安装时选择的平台和安装范围，再刷新技能列表并确认已启用。
