@@ -1,0 +1,4 @@
+interface:
+  display_name: "备份 Lethink 组件资源"
+  short_description: "导出入库组件的五件套与依赖到 Git 快照仓，并支持按原 id 恢复"
+  default_prompt: "使用 $backup-lethink-component-resources 为当前 Lethink 项目建立组件资源快照：从生产 dump 导出五件套、分类、素材与接口定义到镜像仓，恢复时按原组件 id 写回空库，并用 component:export --check 验证。"
