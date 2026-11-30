@@ -1,6 +1,6 @@
 # Lethink Skills
 
-为 Lethink CMS 开发提供的 Agent Skills，可安装到 ZCode、Codex、Trae、Qoder、OpenCode 等编程助手，帮助你根据业务需求创建和排查动态组件，以及备份、恢复组件资源。
+为 Lethink CMS 开发提供的 Agent Skills，可安装到 ZCode、Codex、Trae、Qoder、OpenCode 等编程助手，帮助你根据业务需求创建和排查动态组件、备份与恢复组件资源，以及把测试环境的数据清洗成可导入生产空库的初始化基线。
 
 ## 可用技能
 
@@ -8,6 +8,7 @@
 | --- | --- |
 | [create-lethink-dynamic-component](skills/create-lethink-dynamic-component/SKILL.md) | 基于静态 HTML 或业务需求创建动态组件，输出 `unit_json` 和动态 HTML，支持产品/文章列表、产品详情子列表及配置式留资表单，接入产品编辑 Tab，并排查数据请求、字段绑定、验证码和管理入口问题 |
 | [backup-lethink-component-resources](skills/backup-lethink-component-resources/SKILL.md) | 把只存在数据库里的组件五件套与依赖数据导出为可 diff 的 Git 快照，按原组件 id 恢复到空库，并做漂移巡检；覆盖生产 dump、前缀差异、镜像仓与恢复演练 |
+| [cms-prod-baseline](skills/cms-prod-baseline/SKILL.md) | 把测试环境 dump 清洗成生产初始化基线 SQL：临时库隔离、改表前缀、清空站点与站群残留、导出回放校验；固化空库导入、管理员初始化、体检口径与 OSS 资源域名迁移 |
 
 ## 安装
 

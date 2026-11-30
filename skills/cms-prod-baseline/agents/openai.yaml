@@ -1,0 +1,4 @@
+interface:
+  display_name: "生成 Lethink 生产基线"
+  short_description: "把测试 dump 清洗成可导入生产空库的基线 SQL，并给出导入与迁移口径"
+  default_prompt: "使用 $cms-prod-baseline 基于最新测试 dump 生成生产初始化基线：在临时库改前缀、清空站点与站群残留、导出并回放校验，再给出空库导入、管理员初始化、资源域名迁移与体检步骤。"
