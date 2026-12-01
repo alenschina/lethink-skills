@@ -102,7 +102,19 @@ GitLab、Azure Repos、自建 Git 服务同理，把地址换成对应的完整 
 ### backup-lethink-component-resources — 备份组件
 
 - **适用**：组件只在数据库、需要版本化 / 灾备 / 巡检。
-- **准备**：能执行 `php think` 的代码库；生产 dump（需含 6 张表：`sys_component`、`sys_component_resource`、`sys_component_api`、`sys_component_category`、`sys_file`、`api`）。
+- **准备**：能执行 `php think` 的代码库；生产 dump，需包含下面 6 张表（表名前缀随环境，`atosa_` 或 `chint_website_cms_`）。
+
+  | 表 | 内容 | 缺失后果 |
+  | --- | --- | --- |
+  | `sys_component` | 组件元信息 | **必需**：缺了导不出组件 |
+  | `sys_component_resource` | 五件套正文 | **必需**：缺了没有源码可导出 |
+  | `sys_component_api` | 组件 → 接口绑定 | **必需**：缺了动态组件丢失数据源 |
+  | `sys_component_category` | 组件分类 | **必需**：缺了分类归属丢失（`categories.json` 为空） |
+  | `sys_file` | 被引用素材的元数据 | 缺了 `assets.json` 降级，恢复后素材只剩数字 id |
+  | `api`（`<前缀>api`） | 接口定义 | 缺了 `apis.json` 降级，动态组件恢复后 `api_id` 悬空 |
+
+  **不要**包含 `sys_page_component`、`sys_template_component`、`sys_component_page_binding`（页面内容、页面快照、站点装配属于内容层）。拿到的 dump 先核对 `grep '^CREATE TABLE' dump.sql`：缺前四张任一，让用户补 dump；缺 `sys_file` / `api` 可以先导出，但要在交付里标注“素材/接口未导出，恢复不完整”。
+
 - **产出**：快照目录（`<id>/{index.html,style.css,script.js,unit.json,deps.json,meta.json}`，根目录另有 `manifest.json`、`categories.json`、`assets.json`、`apis.json`）、恢复演练结果和 `--check` 校验结论。
 - **过程**：核对 dump 表清单与表前缀 → 导入临时库（前缀不一致用 `RENAME TABLE`）→ 导出并与快照仓比对 → 建空库 `component:apply --mode=restore` → `component:export --check --out=<快照目录>` 反向校验。只导出未恢复时会明确标注“尚未验证恢复”。
 - **示例**：
